@@ -30,6 +30,9 @@ function filterOrders() {
     if (isWholeFoodsOrder(card)) {
       card.style.display = 'none';
       hidden++;
+    } else {
+      // Undo the CSS blanket-hide applied at document_start
+      card.style.visibility = 'visible';
     }
   });
 

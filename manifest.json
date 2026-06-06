@@ -10,6 +10,14 @@
         "https://www.amazon.com/gp/your-account/order-history*",
         "https://www.amazon.com/your-orders/orders*"
       ],
+      "css": ["hide-orders.css"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://www.amazon.com/gp/your-account/order-history*",
+        "https://www.amazon.com/your-orders/orders*"
+      ],
       "js": ["content.js"],
       "run_at": "document_idle"
     }
