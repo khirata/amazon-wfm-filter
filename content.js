@@ -14,7 +14,12 @@ function isWholeFoodsOrder(card) {
 function applyVisibility() {
   const wfmCards = document.querySelectorAll('[data-wfm-order="1"]');
   wfmCards.forEach(card => {
-    card.style.display = filterEnabled ? 'none' : '';
+    if (filterEnabled) {
+      card.style.display = 'none';
+    } else {
+      card.style.display = '';
+      card.style.visibility = 'visible';
+    }
   });
   updateBadge();
 }
