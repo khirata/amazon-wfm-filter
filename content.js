@@ -4,13 +4,22 @@ const WFM_PATTERNS = [
   /wfm\s*\d{3}/i,
 ];
 
+let filterEnabled = true;
+
 function isWholeFoodsOrder(card) {
   const text = card.textContent || '';
   return WFM_PATTERNS.some(p => p.test(text));
 }
 
+function applyVisibility() {
+  const wfmCards = document.querySelectorAll('[data-wfm-order="1"]');
+  wfmCards.forEach(card => {
+    card.style.display = filterEnabled ? 'none' : '';
+  });
+  updateBadge();
+}
+
 function filterOrders() {
-  // Pause the observer while we mutate the DOM to avoid re-entrancy
   observer.disconnect();
 
   const cards = document.querySelectorAll(
@@ -19,29 +28,25 @@ function filterOrders() {
     '[class*="order-card"], [id*="order-"]'
   );
 
-  let hidden = 0;
-
   cards.forEach(card => {
-    if (card.dataset.wfmChecked) {
-      if (card.style.display === 'none') hidden++;
-      return;
-    }
+    if (card.dataset.wfmChecked) return;
     card.dataset.wfmChecked = '1';
     if (isWholeFoodsOrder(card)) {
-      card.style.display = 'none';
-      hidden++;
+      card.dataset.wfmOrder = '1';
+      card.style.display = filterEnabled ? 'none' : '';
     } else {
-      // Undo the CSS blanket-hide applied at document_start
       card.style.visibility = 'visible';
     }
   });
 
-  updateBadge(hidden);
+  updateBadge();
 
   observer.observe(document.body, { childList: true, subtree: true });
 }
 
-function updateBadge(count) {
+function updateBadge() {
+  const total = document.querySelectorAll('[data-wfm-order="1"]').length;
+
   let badge = document.getElementById('wfm-filter-badge');
   if (!badge) {
     badge = document.createElement('div');
@@ -58,16 +63,84 @@ function updateBadge(count) {
       border-radius: 6px;
       z-index: 9999;
       box-shadow: 0 2px 8px rgba(0,0,0,.4);
-      pointer-events: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      pointer-events: auto;
+      user-select: none;
     `;
+
+    const label = document.createElement('span');
+    label.id = 'wfm-filter-label';
+
+    const toggleLabel = document.createElement('label');
+    toggleLabel.title = 'Toggle WFM orders';
+    toggleLabel.style.cssText = `
+      position: relative;
+      display: inline-block;
+      width: 34px;
+      height: 18px;
+      flex-shrink: 0;
+      cursor: pointer;
+    `;
+
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.checked = filterEnabled;
+    checkbox.style.cssText = 'opacity:0;width:0;height:0;position:absolute;';
+    checkbox.addEventListener('change', () => {
+      filterEnabled = checkbox.checked;
+      applyVisibility();
+    });
+
+    const slider = document.createElement('span');
+    slider.style.cssText = `
+      position: absolute;
+      inset: 0;
+      background: #556;
+      border-radius: 18px;
+      transition: background .2s;
+    `;
+    const knob = document.createElement('span');
+    knob.id = 'wfm-slider-knob';
+    knob.style.cssText = `
+      position: absolute;
+      height: 12px;
+      width: 12px;
+      left: 3px;
+      bottom: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: transform .2s;
+    `;
+    slider.appendChild(knob);
+
+    // Keep slider appearance in sync with checkbox state
+    checkbox.addEventListener('change', () => {
+      slider.style.background = checkbox.checked ? '#ff9900' : '#556';
+      knob.style.transform = checkbox.checked ? 'translateX(16px)' : '';
+    });
+
+    toggleLabel.appendChild(checkbox);
+    toggleLabel.appendChild(slider);
+
+    badge.appendChild(label);
+    badge.appendChild(toggleLabel);
     document.body.appendChild(badge);
+
+    // Set initial slider color
+    slider.style.background = '#ff9900';
+    knob.style.transform = 'translateX(16px)';
   }
-  badge.textContent = count > 0
-    ? `WFM Filter: ${count} order${count !== 1 ? 's' : ''} hidden`
-    : 'WFM Filter: active';
+
+  const label = document.getElementById('wfm-filter-label');
+  if (label) {
+    label.textContent = total > 0
+      ? `WFM: ${total} order${total !== 1 ? 's' : ''} ${filterEnabled ? 'hidden' : 'shown'}`
+      : 'WFM Filter: active';
+  }
 }
 
-// Declare observer before filterOrders() is called so it can disconnect itself
 const observer = new MutationObserver(() => filterOrders());
 
 filterOrders();
