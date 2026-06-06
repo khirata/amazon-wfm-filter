@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "Amazon WFM Order Filter",
+  "version": "1.0.0",
+  "description": "Hides Whole Foods Market orders from Amazon order history",
+  "permissions": ["storage"],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.amazon.com/gp/your-account/order-history*",
+        "https://www.amazon.com/your-orders/orders*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Amazon WFM Filter"
+  }
+}
