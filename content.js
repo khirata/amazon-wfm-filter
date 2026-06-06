@@ -10,17 +10,23 @@ function isWholeFoodsOrder(card) {
 }
 
 function filterOrders() {
-  // New order history UI: .your-orders-module cards
+  // Pause the observer while we mutate the DOM to avoid re-entrancy
+  observer.disconnect();
+
   const cards = document.querySelectorAll(
     '.order-card, [data-component="orderCard"], .js-order-card, ' +
     '.a-box-group.order, .shipment-container, ' +
-    // Older UI rows
     '[class*="order-card"], [id*="order-"]'
   );
 
   let hidden = 0;
 
   cards.forEach(card => {
+    if (card.dataset.wfmChecked) {
+      if (card.style.display === 'none') hidden++;
+      return;
+    }
+    card.dataset.wfmChecked = '1';
     if (isWholeFoodsOrder(card)) {
       card.style.display = 'none';
       hidden++;
@@ -28,6 +34,8 @@ function filterOrders() {
   });
 
   updateBadge(hidden);
+
+  observer.observe(document.body, { childList: true, subtree: true });
 }
 
 function updateBadge(count) {
@@ -56,8 +64,7 @@ function updateBadge(count) {
     : 'WFM Filter: active';
 }
 
-// Run on load, then watch for dynamic content (pagination / infinite scroll)
-filterOrders();
-
+// Declare observer before filterOrders() is called so it can disconnect itself
 const observer = new MutationObserver(() => filterOrders());
-observer.observe(document.body, { childList: true, subtree: true });
+
+filterOrders();
