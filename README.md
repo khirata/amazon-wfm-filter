@@ -72,6 +72,11 @@ Matched patterns:
 - `amazon.com/gp/css/order-history`
 - `amazon.com/orders`
 
+## Important Notes
+
+- **Orders are only hidden from view** — they remain in your Amazon account and order records unchanged. Nothing is deleted or modified on Amazon's side.
+- **Hidden orders leave gaps** — the page does not reflow or pull in older orders to fill the space. If a page shows 10 orders and 3 are WFM, you will see 7 orders with empty space where the WFM orders were.
+
 ## Limitations
 
 - Works on `amazon.com` only (US). International domains (`.co.jp`, `.co.uk`, etc.) are not currently supported.
