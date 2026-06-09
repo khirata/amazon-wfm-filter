@@ -6,6 +6,14 @@ const WFM_PATTERNS = [
 
 let filterEnabled = true;
 
+// Load persisted state before first filter run
+chrome.storage.local.get('wfmFilterEnabled', result => {
+  if (result.wfmFilterEnabled !== undefined) {
+    filterEnabled = result.wfmFilterEnabled;
+  }
+  filterOrders();
+});
+
 function isWholeFoodsOrder(card) {
   const text = card.textContent || '';
   return WFM_PATTERNS.some(p => p.test(text));
@@ -29,8 +37,8 @@ function filterOrders() {
 
   const cards = document.querySelectorAll(
     '.order-card, [data-component="orderCard"], .js-order-card, ' +
-    '.a-box-group.order, .shipment-container, ' +
-    '[class*="order-card"], [id*="order-"]'
+    '.a-box-group.order, .a-box.order, .shipment-container, ' +
+    '[class*="order-card"]'
   );
 
   cards.forEach(card => {
@@ -93,10 +101,6 @@ function updateBadge() {
     checkbox.type = 'checkbox';
     checkbox.checked = filterEnabled;
     checkbox.style.cssText = 'opacity:0;width:0;height:0;position:absolute;';
-    checkbox.addEventListener('change', () => {
-      filterEnabled = checkbox.checked;
-      applyVisibility();
-    });
 
     const slider = document.createElement('span');
     slider.style.cssText = `
@@ -120,10 +124,12 @@ function updateBadge() {
     `;
     slider.appendChild(knob);
 
-    // Keep slider appearance in sync with checkbox state
     checkbox.addEventListener('change', () => {
+      filterEnabled = checkbox.checked;
       slider.style.background = checkbox.checked ? '#ff9900' : '#556';
       knob.style.transform = checkbox.checked ? 'translateX(16px)' : '';
+      chrome.storage.local.set({ wfmFilterEnabled: filterEnabled });
+      applyVisibility();
     });
 
     toggleLabel.appendChild(checkbox);
@@ -133,9 +139,9 @@ function updateBadge() {
     badge.appendChild(toggleLabel);
     document.body.appendChild(badge);
 
-    // Set initial slider color
-    slider.style.background = '#ff9900';
-    knob.style.transform = 'translateX(16px)';
+    // Set initial slider appearance to match loaded state
+    slider.style.background = filterEnabled ? '#ff9900' : '#556';
+    knob.style.transform = filterEnabled ? 'translateX(16px)' : '';
   }
 
   const label = document.getElementById('wfm-filter-label');
@@ -147,5 +153,3 @@ function updateBadge() {
 }
 
 const observer = new MutationObserver(() => filterOrders());
-
-filterOrders();

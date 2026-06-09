@@ -3,6 +3,7 @@
 [data-component="orderCard"],
 .js-order-card,
 .a-box-group.order,
+.a-box.order,
 .shipment-container,
 [class*="order-card"] {
   visibility: hidden;
